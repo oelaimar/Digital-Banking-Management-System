@@ -5,9 +5,6 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-import os
-print(os.getcwd())
-
 from app.core.exceptions import DBMSException
 
 logger = logging.getLogger(__name__)

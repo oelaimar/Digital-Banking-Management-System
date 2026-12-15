@@ -8,7 +8,7 @@ def to_user_read(user: User) -> UserRead:
         last_name=user.last_name,
         email=user.email,
         status=user.status,
-        role=user.role,        
+        role=user.role.name,        
     )
     
     

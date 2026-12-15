@@ -5,7 +5,6 @@ from app.core.config import get_settings
 from app.core.exception_handlers import register_exception_handlers
 from app.core.logging_config import setup_logging
 
-from app.users.router import router as users_router
 
 setup_logging(get_settings().log_level)
 logger = logging.getLogger(__name__)
@@ -19,4 +18,9 @@ logger.info("Application configured")
 def health() -> dict[str, str]:
     return {"status": "ok"}
 
+
+from app.users.router import router as users_router
 app.include_router(users_router)
+
+from app.assignments.router import router as assignments_router
+app.include_router(assignments_router)

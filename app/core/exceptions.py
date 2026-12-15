@@ -2,6 +2,10 @@ class DBMSException(Exception):
     status_code = 400
     code = "DBMS_ERROR"
     
+class UnauthorizedError(DBMSException):
+    status_code = 401
+    code = "UNAUTHENTICATED"
+
     def __init__(self, message: str) -> None:
         super().__init__(message)
         self.message = message

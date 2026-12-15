@@ -4,13 +4,16 @@ from sqlalchemy.orm import Session
 from app.users.exceptions import (
     EmailAlreadyExistsError,
     RoleNotFoundError,
-    UserNotFoundError
+    UserNotFoundError,
+    InvalidUserOperationError,
+    UserStatusConflictError
 )
 from app.users.mapper import to_user_read
 from app.users.models import User
 from app.users.repository import UserRepository
 from app.users.schemas import UserCreate, UserRead
 from app.users.service import UserService
+from app.users.models import UserStatus
 
 class UserServiceImpl(UserService):
     def __init__(self, db: Session, repository: UserRepository) -> None:
@@ -45,3 +48,22 @@ class UserServiceImpl(UserService):
         if user is None:
             raise UserNotFoundError("User not found")
         return to_user_read(user)
+    
+    def block_user(self, user_id: int, acting_user_id: int) -> UserRead:
+        if user_id == acting_user_id:
+            raise InvalidUserOperationError("You cannot block yourself")
+        return self._set_status(user_id, UserStatus.BLOCKED)
+
+    def unblock_user(self, user_id: int) -> UserRead:
+        return self._set_status(user_id, UserStatus.ACTIVE)
+
+    def _set_status(self, user_id: int, status: UserStatus) -> UserRead:
+        user = self._repository.get_by_id(user_id)
+        if user is None:
+            raise UserNotFoundError("User not found")
+        if user.status == status:
+            raise UserStatusConflictError(f"User is already {status.value.lower()}")
+        user.status = status
+        self._repository.save(user)
+        self._db.commit()
+        return to_user_read(user) 

@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, status
 
-from app.users.dependencies import get_user_service, require_roles
+from app.users.dependencies import get_user_service, require_roles, get_current_user
 from app.users.models import RoleName
 from app.users.schemas import UserCreate, UserRead
 from app.users.service import UserService
@@ -14,3 +14,17 @@ def create_user(data: UserCreate, service: UserService = Depends(get_user_servic
 @router.get("/{user_id}", response_model=UserRead)
 def get_user(user_id: int, service: UserService = Depends(get_user_service)) -> UserRead:
     return service.get_user(user_id)
+
+@router.patch("/{user_id}/block", response_model=UserRead)
+def block_user(
+    user_id: int,
+    current_user: UserRead = Depends(get_current_user),
+    service: UserService = Depends(get_user_service),
+) -> UserRead:
+    return service.block_user(user_id, current_user.id)
+
+@router.patch("/{user_id}/unblock", response_model=UserRead)
+def unblock_user(
+    user_id: int, service: UserService = Depends(get_user_service)
+) -> UserRead:
+    return service.unblock_user(user_id)

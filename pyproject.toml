@@ -11,6 +11,7 @@ dependencies = [
     "alembic>=1.20.1",
     "email-validator>=2.4.0",
     "fastapi[standard]>=0.168.0",
+    "flask-sqlalchemy>=3.1.1",
     "psycopg[binary]>=3.3.10",
     "pydantic-settings>=2.16.4",
     "sqlalchemy>=2.1.10",

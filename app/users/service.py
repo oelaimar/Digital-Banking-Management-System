@@ -18,3 +18,7 @@ class UserService(ABC):
     
     @abstractmethod
     def list_users(self, filters: UserFilters, params: PaginationParams) -> Page[UserRead]: ...
+    
+    @abstractmethod
+    def get_users_by_ids(self, ids: list[int]) -> list[UserRead]: ...
+  

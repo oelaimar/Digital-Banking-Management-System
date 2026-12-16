@@ -80,3 +80,7 @@ class UserServiceImpl(UserService):
             limit=params.size
         )
         return Page.create([to_user_read(user) for user in users], total, params)
+    
+    def get_users_by_ids(self, ids: list[int]) -> list[UserRead]:
+        by_id = {u.id: u for u in self._repository.get_by_ids(ids)}
+        return [to_user_read(by_id[i]) for i in ids if i in by_id]

@@ -1,5 +1,5 @@
 from sqlalchemy import select, func, or_
-from sqlalchemy.orm import session, contains_eager
+from sqlalchemy.orm import session, contains_eager, joinedload
 
 from app.users.models import Role, RoleName, User, UserStatus
 
@@ -39,10 +39,10 @@ class UserRepository:
         offset: int,
         limit: int,
     ) -> tuple[list[User], int]:
-        condition = []
+        conditions = []
         if q:
             pattern = f"%{q}%"
-            condition.append(
+            conditions.append(
                 or_(
                     User.first_name.ilike(pattern),
                     User.last_name.ilike(pattern),
@@ -50,9 +50,9 @@ class UserRepository:
                 )
             )
         if role:
-            condition.append(Role.name == role)
+            conditions.append(Role.name == role)
         if status:
-            condition.append(User.status == status)
+            conditions.append(User.status == status)
         
         sortable = {
             "id" : User.id,
@@ -68,13 +68,19 @@ class UserRepository:
             select(User)
             .join(User.role)
             .options(contains_eager(User.role))
-            .where(*condition)
+            .where(*conditions)
             .order_by(direction, User.id)
             .offset(offset)
             .limit(limit)
         )
-        count = (select(func.count(User.id)).select_from(User).join(User.role).where(*condition))
+        count = (select(func.count(User.id)).select_from(User).join(User.role).where(*conditions))
                 
         users = list(self.db.scalars(query).all())
         total = self.db.scalar(count) or 0
         return users, total
+    
+    def get_by_ids(self, ids: list[int]) -> list[User]:
+        if not ids:
+            return []
+        stmt = select(User).where(User.id.in_(ids)).options(joinedload(User.role))
+        return list(self.db.scalars(stmt).all())  

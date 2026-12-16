@@ -7,7 +7,7 @@ from pydantic import BaseModel
 T = TypeVar("T")
 
 class PaginationParams:
-    def __init__(self, page: int = Query(1, ge=1), size: int = Query(10, gen=1, le=100)) -> None:
+    def __init__(self, page: int = Query(1, ge=1), size: int = Query(10, ge=1, le=100)) -> None:
         self.page = page
         self.size = size
         

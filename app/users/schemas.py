@@ -1,4 +1,5 @@
 from pydantic import BaseModel, EmailStr, Field
+from typing import Literal
 
 from app.users.models import RoleName, UserStatus
 
@@ -21,4 +22,9 @@ class UserRead(BaseModel):
     status: UserStatus
     role: RoleName
     
-    
+class UserFilters(BaseModel):
+    q: str | None = None
+    role: RoleName | None = None
+    status: UserStatus | None = None
+    sort_by: Literal["id", "first_name", "last_name", "email"] = "id"
+    order: Literal["asc", "desc"] = "asc"    

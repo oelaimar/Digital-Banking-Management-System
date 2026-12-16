@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 
-from app.users.schemas import UserCreate, UserRead
+from app.users.schemas import UserCreate, UserRead, UserFilters
+from app.core.pagination import Page, PaginationParams
 
 class UserService(ABC):
     @abstractmethod
@@ -14,3 +15,6 @@ class UserService(ABC):
 
     @abstractmethod
     def unblock_user(self, user_id: int) -> UserRead: ...
+    
+    @abstractmethod
+    def list_users(self, filters: UserFilters, params: PaginationParams) -> Page[UserRead]: ...

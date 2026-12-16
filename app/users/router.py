@@ -1,9 +1,12 @@
-from fastapi import APIRouter, Depends, status
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, status, Query
 
 from app.users.dependencies import get_user_service, require_roles, get_current_user
 from app.users.models import RoleName
-from app.users.schemas import UserCreate, UserRead
+from app.users.schemas import UserCreate, UserRead, UserFilters
 from app.users.service import UserService
+from app.core.pagination import Page, PaginationParams
 
 router = APIRouter(prefix="/users", tags=["Users"], dependencies=[Depends(require_roles(RoleName.ADMIN))])
 
@@ -28,3 +31,11 @@ def unblock_user(
     user_id: int, service: UserService = Depends(get_user_service)
 ) -> UserRead:
     return service.unblock_user(user_id)
+
+@router.get("", response_model=Page[UserRead])
+def list_users(
+    filters: Annotated[UserFilters, Query()],
+    params: PaginationParams = Depends(),
+    service: UserService = Depends(get_user_service),
+) -> Page[UserRead]:
+    return service.list_users(filters, params)

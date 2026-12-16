@@ -11,9 +11,10 @@ from app.users.exceptions import (
 from app.users.mapper import to_user_read
 from app.users.models import User
 from app.users.repository import UserRepository
-from app.users.schemas import UserCreate, UserRead
+from app.users.schemas import UserCreate, UserRead, UserFilters
 from app.users.service import UserService
 from app.users.models import UserStatus
+from app.core.pagination import Page, PaginationParams
 
 class UserServiceImpl(UserService):
     def __init__(self, db: Session, repository: UserRepository) -> None:
@@ -67,3 +68,15 @@ class UserServiceImpl(UserService):
         self._repository.save(user)
         self._db.commit()
         return to_user_read(user) 
+    
+    def list_users(self, filters: UserFilters, params: PaginationParams) -> Page[UserRead]:
+        users, total = self._repository.search(
+            q=filters.q,
+            role=filters.role,
+            status=filters.status,
+            sort_by=filters.sort_by,
+            order=filters.order,
+            offset=params.offset,
+            limit=params.size
+        )
+        return Page.create([to_user_read(user) for user in users], total, params)

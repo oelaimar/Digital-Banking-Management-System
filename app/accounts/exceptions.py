@@ -27,3 +27,11 @@ class AccountAccessDeniedError(DBMSException):
     
     def __init__(self) -> None:
         super().__init__("You do not have access to this account")
+
+class AccountStatusConflictError(DBMSException):
+    status_code = 409
+    code = "ACCOUNT_STATUS_CONFLICT"
+    
+    def __init__(self, status: str) -> None:
+        super().__init__(f"the account is already {status}")
+        

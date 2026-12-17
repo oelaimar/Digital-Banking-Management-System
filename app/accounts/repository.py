@@ -31,3 +31,6 @@ class AccountRepository:
         stmt = base.order_by(Account.opened_at.desc()).offset(params.offset).limit(params.size)
         return list(self.db.scalars(stmt).all()), total
     
+    def save(self, account: Account) -> Account:
+        return self.add(account)
+    

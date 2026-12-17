@@ -42,3 +42,28 @@ def get_account(
     service: AccountService=Depends(get_account_service)
 ):
     return service.get_account(current_user, account_id)
+
+@router.patch(
+    "/{account_id}/block",
+    response_model=AccountRead,
+    dependencies=[Depends(require_roles(RoleName.MANAGER, RoleName.ADMIN))],
+)
+def block_account(
+    account_id: int,
+    current_user: User = Depends(get_current_user),
+    service: AccountService = Depends(get_account_service),
+):
+    return service.block_account(current_user, account_id)
+
+
+@router.patch(
+    "/{account_id}/unblock",
+    response_model=AccountRead,
+    dependencies=[Depends(require_roles(RoleName.MANAGER, RoleName.ADMIN))],
+)
+def unblock_account(
+    account_id: int,
+    current_user: User = Depends(get_current_user),
+    service: AccountService = Depends(get_account_service),
+):
+    return service.unblock_account(current_user, account_id)

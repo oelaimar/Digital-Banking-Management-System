@@ -13,3 +13,10 @@ class AccountService(ABC):
     
     @abstractmethod
     def get_account(self, actor: User, account_id: int) -> AccountRead: ...
+    
+    @abstractmethod
+    def block_account(self, actor: User, account_id: int) -> AccountRead: ...
+    
+    @abstractmethod
+    def unblock_account(self, actor: User, account_id: int) -> AccountRead: ...
+    

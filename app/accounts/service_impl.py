@@ -6,7 +6,13 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.pagination import Page, PaginationParams
-from app.accounts.exceptions import AccountAlreadyExistsError, InvalidAccountOwnerError, AccountNotFoundError, AccountAccessDeniedError
+from app.accounts.exceptions import (
+    AccountAlreadyExistsError,
+    InvalidAccountOwnerError,
+    AccountNotFoundError,
+    AccountAccessDeniedError,
+    AccountStatusConflictError,    
+)
 from app.accounts.mapper import to_account_read
 from app.accounts.models import Account, AccountStatus
 from app.accounts.repository import AccountRepository
@@ -81,3 +87,23 @@ class AccountServiceImpl(AccountService):
             return
         raise AccountAccessDeniedError()
     
+    def block_account(self, actor: User, account_id: int) -> AccountRead: 
+        return self._set_status(actor, account_id, AccountStatus.BLOCKED)
+    
+    def unblock_account(self, actor: User, account_id: int) -> AccountRead:
+        return self._set_status(actor, account_id, AccountStatus.ACTIVE)
+    
+    def _set_status(self, actor: User, account_id: int, new_status: AccountStatus) -> AccountRead:
+        account = self._repository.get_by_id(account_id)
+        if account is None:
+            raise AccountNotFoundError()
+        
+        self.ensure_can_access(actor, account)
+        if account.status == new_status:
+            raise AccountStatusConflictError(new_status.value)
+        
+        account.status = new_status
+        self._repository.save(account)
+        self._db.commit()
+        return to_account_read(account)
+        

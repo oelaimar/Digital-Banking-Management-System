@@ -13,3 +13,17 @@ class InvalidAccountOwnerError(DBMSException):
     
     def __int__(self, reason: str) -> None:
         super().__init__(reason)
+        
+class AccountNotFoundError(DBMSException):
+    status_code = 404
+    code = "ACCOUNT_NOT_FOUND"
+    
+    def __init__(self) -> None:
+        super().__init__("Account not found")
+    
+class AccountAccessDeniedError(DBMSException):
+    status_code = 403
+    code = "ACCOUNT_ACCESS_DENIED"
+    
+    def __init__(self) -> None:
+        super().__init__("You do not have access to this account")

@@ -1,7 +1,8 @@
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.orm import Session
 
 from app.accounts.models import Account, AccountType
+from app.core.pagination import PaginationParams
 
 class AccountRepository:
     def __init__(self, db: Session) -> None:
@@ -19,3 +20,14 @@ class AccountRepository:
         self.db.flush()
         self.db.refresh(account)
         return account
+    
+    def get_by_id(self, account_id: int) -> Account | None:
+        return self.db.get(Account, account_id)
+    
+    def list_by_user(self, user_id: int, params: PaginationParams) -> tuple[list[Account], int]:
+        base = select(Account).where(Account.user_id == user_id)
+        total = self.db.scalar(select(func.count()).select_from(base.subquery())) or 0
+        
+        stmt = base.order_by(Account.opened_at.desc()).offset(params.offset).limit(params.size)
+        return list(self.db.scalars(stmt).all()), total
+    

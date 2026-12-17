@@ -5,7 +5,8 @@ from decimal import Decimal
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.accounts.exceptions import AccountAlreadyExistsError, InvalidAccountOwnerError
+from app.core.pagination import Page, PaginationParams
+from app.accounts.exceptions import AccountAlreadyExistsError, InvalidAccountOwnerError, AccountNotFoundError, AccountAccessDeniedError
 from app.accounts.mapper import to_account_read
 from app.accounts.models import Account, AccountStatus
 from app.accounts.repository import AccountRepository
@@ -58,4 +59,25 @@ class AccountServiceImpl(AccountService):
             number = "FB" + "".join(secrets.choice(string.digits) for _ in range(12))
             if not self._repository.exists_by_number(number):
                 return number
-        
+            
+    def list_my_accounts(self, user: User, params: PaginationParams) -> Page[AccountRead]:
+        accounts, total = self._repository.list_by_user(user.id, params)
+        return Page.create([to_account_read(a) for a in accounts], total, params)
+    
+    def get_account(self, actor: User, account_id: int) -> AccountRead:
+        account = self._repository.get_by_id(account_id)
+        if account is None:
+            raise AccountNotFoundError()
+        self.ensure_can_access(actor, account)
+        return to_account_read(account)
+    
+    def ensure_can_access(self, actor: User, account: Account) -> None:
+        role = actor.role.name
+        if role == RoleName.ADMIN:
+            return
+        if role == RoleName.CLIENT and account.user_id == actor.id:
+            return
+        if role == RoleName.MANAGER and self._assignment_service.is_client_of_manager(actor.id, account.user_id):
+            return
+        raise AccountAccessDeniedError()
+    

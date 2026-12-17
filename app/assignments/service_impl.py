@@ -66,3 +66,6 @@ class AssignmentServiceImpl(AssignmentService):
             raise ClientNotAssignedError()
         return self._user_service.get_user(client_id)
     
+    def is_client_of_manager(self, manager_id: int, client_id: int) -> bool:
+        return self._repository.is_assigned(manager_id, client_id)
+    

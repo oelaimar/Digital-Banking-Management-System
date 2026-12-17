@@ -13,3 +13,6 @@ class AssignmentService(ABC):
     
     @abstractmethod
     def get_client(self, manager_id: int, client_id: int) -> UserRead: ...
+    
+    @abstractmethod
+    def is_client_of_manager(self, manager_id: int, client_id: int) -> bool: ...

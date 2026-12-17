@@ -23,10 +23,34 @@ class UserRepository:
         return user
     
     def save(self, user: User) -> User:
-        self.db.add(user)
-        self.db.flush()
-        self.db.refresh(user)
-        return user
+        return self.add(user)
+    
+    def _add_pattern(q: str):
+        pattern = f"%{q}%"
+        return or_(
+            User.first_name.ilike(pattern),
+            User.last_name.ilike(pattern),
+            User.email.ilike(pattern)
+        )
+    
+    def _sort_direction(sort_by: str, order: str) -> str:
+        sortable = {
+            "id" : User.id,
+            "first_name" : User.first_name,
+            "last_name" : User.last_name,
+            "email" : User.email,
+        }
+        column = sortable[sort_by]
+        return column.desc() if order == "desc" else column.asc()
+        
+    def _build_query(conditions: list, direction: str, offset: int, limit: int):
+        return (select(User)
+                .join(User.role)
+                .options(contains_eager(User.role))
+                .where(*conditions)
+                .order_by(direction, User.id)
+                .offset(offset)
+                .limit(limit))
     
     def search(
         self,
@@ -41,38 +65,15 @@ class UserRepository:
     ) -> tuple[list[User], int]:
         conditions = []
         if q:
-            pattern = f"%{q}%"
-            conditions.append(
-                or_(
-                    User.first_name.ilike(pattern),
-                    User.last_name.ilike(pattern),
-                    User.email.ilike(pattern)
-                )
-            )
+            conditions.append(self._add_pattern(q))
         if role:
             conditions.append(Role.name == role)
         if status:
             conditions.append(User.status == status)
         
-        sortable = {
-            "id" : User.id,
-            "first_name" : User.first_name,
-            "last_name" : User.last_name,
-            "email" : User.email,
-        }
+        direction = self._sort_direction(sort_by, order)
         
-        column = sortable[sort_by]
-        direction = column.desc() if order == "desc" else column.asc()
-        
-        query = (
-            select(User)
-            .join(User.role)
-            .options(contains_eager(User.role))
-            .where(*conditions)
-            .order_by(direction, User.id)
-            .offset(offset)
-            .limit(limit)
-        )
+        query = self._build_query(conditions, direction, offset, limit)
         count = (select(func.count(User.id)).select_from(User).join(User.role).where(*conditions))
                 
         users = list(self.db.scalars(query).all())

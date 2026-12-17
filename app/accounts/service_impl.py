@@ -1,0 +1,61 @@
+import secrets
+import string
+from decimal import Decimal
+
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.accounts.exceptions import AccountAlreadyExistsError, InvalidAccountOwnerError
+from app.accounts.mapper import to_account_read
+from app.accounts.models import Account, AccountStatus
+from app.accounts.repository import AccountRepository
+from app.accounts.schemas import AccountCreate, AccountRead
+from app.accounts.service import AccountService
+from app.assignments.exceptions import ClientNotAssignedError
+from app.assignments.service import AssignmentService
+from app.users.models import RoleName, User, UserStatus
+from app.users.service import UserService
+
+class AccountServiceImpl(AccountService):
+    def __init__(self, db: Session, repository: AccountRepository, user_service: UserService, assignment_service: AssignmentService) -> None:
+        self._db = db
+        self._repository = repository
+        self._user_service = user_service
+        self._assignment_service = assignment_service
+        
+    def create_account(self, actor: User, data: AccountCreate) -> AccountRead:
+        owner = self._user_service.get_user(data.user_id)
+        
+        if owner.role != RoleName.CLIENT:
+            raise InvalidAccountOwnerError("Accounts can only be opened for clients")
+         
+        if owner.status != UserStatus.ACTIVE:
+            raise InvalidAccountOwnerError("The client is blocked")
+        
+        if actor.role.name == RoleName.MANAGER and not self._assignment_service.is_client_of_manager(actor.id, owner.id):
+            raise ClientNotAssignedError()
+        
+        if self._repository.get_by_user_and_type(owner.id, data.type):
+            raise AccountAlreadyExistsError(data.type.value)
+        
+        account = Account(
+            account_number=self._generate_account_number(),
+            type=data.type,
+            status=AccountStatus.ACTIVE,
+            balance=Decimal("0.00"),
+            user_id=owner.id,
+        )
+        try:
+            self._repository.add(account)
+            self._db.commit()
+        except IntegrityError:
+            self._db.rollback()
+            raise AccountAlreadyExistsError(data.type.value)
+        return to_account_read(account)
+    
+    def _generate_account_number(self) -> str:
+        while True:
+            number = "FB" + "".join(secrets.choice(string.digits) for _ in range(12))
+            if not self._repository.exists_by_number(number):
+                return number
+        

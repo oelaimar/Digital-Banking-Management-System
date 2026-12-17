@@ -27,3 +27,6 @@ app.include_router(assignments_router)
 
 from app.assignments.router import manager_router
 app.include_router(manager_router)
+
+from app.accounts.router import router as accounts_router
+app.include_router(accounts_router)

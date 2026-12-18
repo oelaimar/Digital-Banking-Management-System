@@ -10,7 +10,7 @@ class AuditLogRepository:
     
     def add(self, log: AuditLog) -> AuditLog:
         self.db.add(log)
-        self.db.refresh()
+        self.db.flush()
         return log
     
     def list_all(self, params: PaginationParams) -> tuple[list[AuditLog], int]:

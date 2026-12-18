@@ -9,6 +9,8 @@ from app.assignments.service import AssignmentService
 from app.core.database import get_db
 from app.users.dependencies import get_user_service
 from app.users.service import UserService
+from app.audit.dependencies import get_audit_service
+from app.audit.service import AuditService
 
 def get_accoount_repositpry(db: Session = Depends(get_db)) -> AccountRepository:
     return AccountRepository(db)
@@ -18,6 +20,7 @@ def get_account_service(
     repository: AccountRepository=Depends(get_accoount_repositpry),
     user_service: UserService=Depends(get_user_service),
     assignment_service: AssignmentService=Depends(get_assignment_service),
+    audit_service: AuditService = Depends(get_audit_service),
 ) -> AccountService:
-    return AccountServiceImpl(db, repository, user_service, assignment_service)
+    return AccountServiceImpl(db, repository, user_service, assignment_service, audit_service)
 

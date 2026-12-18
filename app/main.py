@@ -33,3 +33,6 @@ app.include_router(accounts_router)
 
 from app.transactions.router import router as transactions_router
 app.include_router(transactions_router)
+
+from app.audit.router import router as audit_router
+app.include_router(audit_router)

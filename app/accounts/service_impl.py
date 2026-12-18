@@ -22,13 +22,15 @@ from app.assignments.exceptions import ClientNotAssignedError
 from app.assignments.service import AssignmentService
 from app.users.models import RoleName, User, UserStatus
 from app.users.service import UserService
+from app.audit.service import AuditService
 
 class AccountServiceImpl(AccountService):
-    def __init__(self, db: Session, repository: AccountRepository, user_service: UserService, assignment_service: AssignmentService) -> None:
+    def __init__(self, db: Session, repository: AccountRepository, user_service: UserService, assignment_service: AssignmentService, audit_service: AuditService) -> None:
         self._db = db
         self._repository = repository
         self._user_service = user_service
         self._assignment_service = assignment_service
+        self._audit = audit_service
         
     def create_account(self, actor: User, data: AccountCreate) -> AccountRead:
         owner = self._user_service.get_user(data.user_id)
@@ -104,6 +106,7 @@ class AccountServiceImpl(AccountService):
         
         account.status = new_status
         self._repository.save(account)
+        self._audit.record(actor.id, f"ACCOUNT_{new_status.value}", "account", account.id)
         self._db.commit()
         return to_account_read(account)
     

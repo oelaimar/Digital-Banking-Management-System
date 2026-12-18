@@ -19,14 +19,16 @@ from app.transactions.repository import TransactionRepository
 from app.transactions.schemas import DepositCreate, TransactionRead, WithdrawalCreate, TransferRead, TransferCreate
 from app.transactions.service import TransactionService
 from app.users.models import User
+from app.audit.service import AuditService
 
 class TransactionServiceImpl(TransactionService):
     def __init__(
-        self, db: Session, repository: TransactionRepository, account_service: AccountService
+        self, db: Session, repository: TransactionRepository, account_service: AccountService,audit_service: AuditService
     ) -> None:
         self._db = db
         self._repository = repository
         self._account_service = account_service
+        self._audit = audit_service
         
     def deposit(self, actor: User, data: DepositCreate) -> TransactionRead:
         try:
@@ -36,6 +38,7 @@ class TransactionServiceImpl(TransactionService):
                 Deposit(account_id=account.id, amount=data.amount, reason=data.reason)
             )
             updated = self._account_service.adjust_balance(account.id, data.amount)
+            self._audit.record(actor.id, "DEPOSIT", "transaction", tx.id, f"account={data.account_id} amount={data.amount}")
             self._db.commit()
         except Exception:
             self._db.rollback()
@@ -62,6 +65,7 @@ class TransactionServiceImpl(TransactionService):
                 Withdrawal(account_id=account.id, amount=data.amount, reason=data.reason)
             )
             updated = self._account_service.adjust_balance(account.id, -data.amount)
+            self._audit.record(actor.id, "WITHDRAWAL", "transaction", tx.id, f"account={data.account_id} amount={data.amount}")
             self._db.commit()
         except Exception:
             self._db.rollback()
@@ -99,6 +103,7 @@ class TransactionServiceImpl(TransactionService):
             )
             updated_source = self._account_service.adjust_balance(source.id, -data.amount)
             self._account_service.adjust_balance(destination.id, data.amount)
+            self._audit.record(actor.id, "TRANSFER", "transaction", tx.id, f"from={data.source_account_id} to={data.destination_account_id} amount={data.amount}")
             self._db.commit()
         except Exception:
             self._db.rollback()

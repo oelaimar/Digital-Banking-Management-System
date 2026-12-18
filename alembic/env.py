@@ -2,6 +2,7 @@ import app.accounts.models
 import app.assignments.models 
 import app.transactions.models
 import app.users.models
+import app.audit.models
 from app.core.config import get_settings
 from app.core.database import Base
 

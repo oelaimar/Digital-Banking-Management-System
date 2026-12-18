@@ -30,3 +30,6 @@ app.include_router(manager_router)
 
 from app.accounts.router import router as accounts_router
 app.include_router(accounts_router)
+
+from app.transactions.router import router as transactions_router
+app.include_router(transactions_router)

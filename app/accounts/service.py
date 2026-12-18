@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from decimal import Decimal
 
 from app.accounts.schemas import AccountCreate, AccountRead
 from app.users.models import User
@@ -19,4 +20,10 @@ class AccountService(ABC):
     
     @abstractmethod
     def unblock_account(self, actor: User, account_id: int) -> AccountRead: ...
+    
+    @abstractmethod
+    def get_account_for_update(self, actor: User, account_id: int) -> AccountRead: ...
+    
+    @abstractmethod
+    def adjust_balance(self, account_id: int, delta: Decimal) -> AccountRead: ...
     

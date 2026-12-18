@@ -34,3 +34,6 @@ class AccountRepository:
     def save(self, account: Account) -> Account:
         return self.add(account)
     
+    def get_by_id_for_update(self, account_id: int) -> Account | None:
+        stmt = select(Account).where(Account.id == account_id).with_for_update()
+        return self.db.scalar(stmt)

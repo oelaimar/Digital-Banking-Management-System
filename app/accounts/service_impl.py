@@ -106,4 +106,17 @@ class AccountServiceImpl(AccountService):
         self._repository.save(account)
         self._db.commit()
         return to_account_read(account)
+    
+    def get_account_for_update(self, actor: User, account_id: int) -> AccountRead:
+        account = self._repository.get_by_id_for_update(account_id)
+        if account is None:
+            raise AccountNotFoundError()
+        self.ensure_can_access(actor, account)
+        return to_account_read(account)
+
+    def adjust_balance(self, account_id: int, delta: Decimal) -> AccountRead:
         
+        account = self._repository.get_by_id(account_id)
+        account.balance = account.balance + delta
+        self._repository.save(account)
+        return to_account_read(account)        

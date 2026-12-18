@@ -1,0 +1,29 @@
+from datetime import datetime
+from decimal import Decimal
+from typing import Annotated
+
+from pydantic import BaseModel, Field
+
+from app.transactions.models import TransactionType
+
+Amount = Annotated[Decimal, Field(gt=0, max_digits=15, decimal_places=2)]
+
+class OperationCreate(BaseModel):
+    account_id: int
+    amount: Amount
+    reason: str | None =Field(default=None, max_length=225)
+    
+class DepositCreate(OperationCreate):
+    pass
+
+class WithdrawalCreate(OperationCreate):
+    pass
+
+class TransactionRead(BaseModel):
+    id: int
+    type: TransactionType
+    amount: Decimal
+    reason: str | None
+    created_at: datetime
+    account_id: int
+    balance_after: Decimal

@@ -1,0 +1,77 @@
+from datetime import datetime, timezone
+
+from sqlalchemy.orm import Session
+
+from app.accounts.models import AccountStatus
+from app.accounts.schemas import AccountRead
+from app.accounts.service import AccountService
+from app.transactions.exceptions import (
+    AccountBlockedError,
+    DailyLimitExceededError,
+    InsufficientFundsError,
+    OperationLimitExceededError,
+)
+from app.transactions.limits import WITHDRAWAL_LIMITS
+from app.transactions.mapper import to_transaction_read
+from app.transactions.models import Deposit, Withdrawal
+from app.transactions.repository import TransactionRepository
+from app.transactions.schemas import DepositCreate, TransactionRead, WithdrawalCreate
+from app.transactions.service import TransactionService
+from app.users.models import User
+
+class TransactionServiceImpl(TransactionService):
+    def __init__(
+        self, db: Session, repository: TransactionRepository, account_service: AccountService
+    ) -> None:
+        self._db = db
+        self._repository = repository
+        self._account_service = account_service
+        
+    def deposit(self, actor: User, data: DepositCreate) -> TransactionRead:
+        try:
+            account = self._account_service.get_account_for_update(actor, data.account_id)
+            self._ensure_active(account)
+            tx = self._repository.add(
+                Deposit(account_id=account.id, amount=data.amount, reason=data.reason)
+            )
+            updated = self._account_service.adjust_balance(account.id, data.amount)
+            self._db.commit()
+        except Exception:
+            self._db.rollback()
+            raise
+        return to_transaction_read(tx, updated)
+    
+    def withdraw(self, actor: User, data: WithdrawalCreate) -> TransactionRead:
+        try:
+            account = self._account_service.get_account_for_update(actor, data.account_id)
+            self._ensure_active(account)
+
+            per_operation, per_day = WITHDRAWAL_LIMITS[account.type]
+            if data.amount > per_operation:
+                raise OperationLimitExceededError(per_operation)
+
+            spent = self._repository.sum_withdrawals_since(account.id, self._start_of_day())
+            if spent + data.amount > per_day:
+                raise DailyLimitExceededError(per_day, spent)
+
+            if account.balance < data.amount:
+                raise InsufficientFundsError()
+
+            tx = self._repository.add(
+                Withdrawal(account_id=account.id, amount=data.amount, reason=data.reason)
+            )
+            updated = self._account_service.adjust_balance(account.id, -data.amount)
+            self._db.commit()
+        except Exception:
+            self._db.rollback()
+            raise
+        return to_transaction_read(tx, updated)
+    
+    @staticmethod
+    def _ensure_active(account: AccountRead) -> None:
+        if account.status != AccountStatus.ACTIVE:
+            raise AccountBlockedError()
+        
+    @staticmethod
+    def _start_of_day() -> datetime:
+        return datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)

@@ -10,12 +10,13 @@ from app.transactions.exceptions import (
     DailyLimitExceededError,
     InsufficientFundsError,
     OperationLimitExceededError,
+    SameAccountTransferError,
 )
 from app.transactions.limits import WITHDRAWAL_LIMITS
-from app.transactions.mapper import to_transaction_read
-from app.transactions.models import Deposit, Withdrawal
+from app.transactions.mapper import to_transaction_read, to_transfer_read
+from app.transactions.models import Deposit, Withdrawal, Transfer
 from app.transactions.repository import TransactionRepository
-from app.transactions.schemas import DepositCreate, TransactionRead, WithdrawalCreate
+from app.transactions.schemas import DepositCreate, TransactionRead, WithdrawalCreate, TransferRead, TransferCreate
 from app.transactions.service import TransactionService
 from app.users.models import User
 
@@ -75,3 +76,33 @@ class TransactionServiceImpl(TransactionService):
     @staticmethod
     def _start_of_day() -> datetime:
         return datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    
+    def transfer(self, actor: User, data: TransferCreate) -> TransferRead:
+        if data.source_account_id == data.destination_account_id:
+            raise SameAccountTransferError()
+        try:
+            source, destination = self._account_service.get_accounts_for_update(
+                actor, data.source_account_id, data.destination_account_id
+            )
+            self._ensure_active(source)
+            self._ensure_active(destination)
+            if source.balance < data.amount:
+                raise InsufficientFundsError()
+            
+            tx = self._repository.add(
+                Transfer(
+                    source_account_id=source.id,
+                    destination_account_id=destination.id,
+                    amount=data.amount,
+                    reason=data.reason,
+                )
+            )
+            updated_source = self._account_service.adjust_balance(source.id, -data.amount)
+            self._account_service.adjust_balance(destination.id, data.amount)
+            self._db.commit()
+        except Exception:
+            self._db.rollback()
+            raise
+        return to_transfer_read(tx, updated_source)
+    
+    

@@ -120,3 +120,12 @@ class AccountServiceImpl(AccountService):
         account.balance = account.balance + delta
         self._repository.save(account)
         return to_account_read(account)        
+    
+    def get_accounts_for_update(self, actor: User, source_id: int, destination_id: int) -> tuple[AccountRead, AccountRead]:
+        accounts = {a.id: a for a in self._repository.get_many_for_update([source_id, destination_id])}
+        source = accounts.get(source_id)
+        destination = accounts.get(destination_id)
+        if source is None or destination is None:
+            raise AccountNotFoundError()
+        self.ensure_can_access(actor, source)
+        return to_account_read(source), to_account_read(destination)

@@ -27,3 +27,19 @@ class TransactionRead(BaseModel):
     created_at: datetime
     account_id: int
     balance_after: Decimal
+    
+class TransferCreate(BaseModel):
+    source_account_id: int
+    destination_account_id: int
+    amount: Amount
+    reason: str | None = Field(default=None, max_length=225)
+
+class TransferRead(BaseModel):
+    id: int
+    type: TransactionType
+    amount: Decimal
+    reason: str | None
+    created_at: datetime
+    source_account_id: int
+    destination_account_id: int
+    source_balance_after: Decimal

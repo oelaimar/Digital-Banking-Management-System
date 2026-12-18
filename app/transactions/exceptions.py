@@ -31,3 +31,10 @@ class DailyLimitExceededError(DBMSException):
         super().__init__(
             f"Daily withdrawal limit of {limit:.2f} exceeded (already withdrawn today: {spent:.2f})"
         )
+        
+class SameAccountTransferError(DBMSException):
+    status_code = 422
+    code = "SAME_ACCOUNT_TRANSFER"
+    
+    def __init__(self) -> None:
+        super().__init__("Source and destination accounts must be different")

@@ -23,6 +23,7 @@ from app.assignments.service import AssignmentService
 from app.users.models import RoleName, User, UserStatus
 from app.users.service import UserService
 from app.audit.service import AuditService
+from app.transactions.models import Transaction
 
 class AccountServiceImpl(AccountService):
     def __init__(self, db: Session, repository: AccountRepository, user_service: UserService, assignment_service: AssignmentService, audit_service: AuditService) -> None:
@@ -132,3 +133,18 @@ class AccountServiceImpl(AccountService):
             raise AccountNotFoundError()
         self.ensure_can_access(actor, source)
         return to_account_read(source), to_account_read(destination)
+    
+    def get_my_account_ids(self, actor: User) -> list[int]:
+        return self._repository.list_ids_by_user(actor.id)
+    
+    def history_for_account(
+        self, actor: User, account_id: int, params: PaginationParams
+    ) -> tuple[list[Transaction], int]:
+        account = self._account_service.get_account(actor, account_id)
+        return self._repository.list_by_accounts([account.id], params)
+
+    def my_history(
+        self, actor: User, params: PaginationParams
+    ) -> tuple[list[Transaction], int]:
+        ids = self._account_service.get_my_account_ids(actor)
+        return self._repository.list_by_accounts(ids, params)

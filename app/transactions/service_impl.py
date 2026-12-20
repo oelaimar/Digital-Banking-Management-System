@@ -14,12 +14,13 @@ from app.transactions.exceptions import (
 )
 from app.transactions.limits import WITHDRAWAL_LIMITS
 from app.transactions.mapper import to_transaction_read, to_transfer_read
-from app.transactions.models import Deposit, Withdrawal, Transfer
+from app.transactions.models import Deposit, Withdrawal, Transfer, Transaction
 from app.transactions.repository import TransactionRepository
 from app.transactions.schemas import DepositCreate, TransactionRead, WithdrawalCreate, TransferRead, TransferCreate
 from app.transactions.service import TransactionService
 from app.users.models import User
 from app.audit.service import AuditService
+from app.core.pagination import PaginationParams
 
 class TransactionServiceImpl(TransactionService):
     def __init__(
@@ -110,4 +111,15 @@ class TransactionServiceImpl(TransactionService):
             raise
         return to_transfer_read(tx, updated_source)
     
+    def history_for_account(
+        self, actor: User, account_id: int, params: PaginationParams
+    ) -> tuple[list[Transaction], int]:
+        account = self._account_service.get_account(actor, account_id)
+        return self._repository.list_by_accounts([account.id], params)
+
+    def my_history(
+        self, actor: User, params: PaginationParams
+    ) -> tuple[list[Transaction], int]:
+        ids = self._account_service.get_my_account_ids(actor)
+        return self._repository.list_by_accounts(ids, params)
     

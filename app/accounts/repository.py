@@ -41,3 +41,7 @@ class AccountRepository:
     def get_many_for_update(self, ids: list[int]) -> list[Account]:
         stmt = select(Account).where(Account.id.in_(ids)).order_by(Account.id).with_for_update()
         return self.db.scalars(stmt).all()
+    
+    def list_ids_by_user(self, user_id: int) -> list[int]:
+        return list(self.db.scalars(select(Account.id).where(Account.user_id == user_id)).all())
+    

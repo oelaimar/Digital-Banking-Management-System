@@ -2,7 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Annotated
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 from app.transactions.models import TransactionType
 
@@ -43,3 +43,15 @@ class TransferRead(BaseModel):
     source_account_id: int
     destination_account_id: int
     source_balance_after: Decimal
+    
+class TransactionHistoryRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    
+    id: int
+    type: TransactionType
+    amount: Decimal
+    reason: str | None
+    created_at: datetime
+    account_id: int | None = None # deposit / withdrawal
+    source_account_id: int | None = None # transfer
+    destination_account_id: int | None = None # transfer

@@ -14,7 +14,7 @@ router = APIRouter(prefix="/accounts", tags=["Accounts"])
     "",
     response_model=AccountRead,
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(require_roles(RoleName.MANAGER, RoleName.ADMIN))],
+    dependencies=[Depends(require_roles(RoleName.MANAGER))],
 )
 def create_account(
     data: AccountCreate,
@@ -46,7 +46,7 @@ def get_account(
 @router.patch(
     "/{account_id}/block",
     response_model=AccountRead,
-    dependencies=[Depends(require_roles(RoleName.MANAGER, RoleName.ADMIN))],
+    dependencies=[Depends(require_roles(RoleName.MANAGER))],
 )
 def block_account(
     account_id: int,
@@ -59,7 +59,7 @@ def block_account(
 @router.patch(
     "/{account_id}/unblock",
     response_model=AccountRead,
-    dependencies=[Depends(require_roles(RoleName.MANAGER, RoleName.ADMIN))],
+    dependencies=[Depends(require_roles(RoleName.MANAGER))],
 )
 def unblock_account(
     account_id: int,

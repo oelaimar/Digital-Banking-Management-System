@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 
 from app.users.schemas import UserCreate, UserRead, UserFilters
+from app.users.models import User
 from app.core.pagination import Page, PaginationParams
 
 class UserService(ABC):
@@ -21,4 +22,6 @@ class UserService(ABC):
     
     @abstractmethod
     def get_users_by_ids(self, ids: list[int]) -> list[UserRead]: ...
-  
+    
+    @abstractmethod
+    def find_by_email(self, email: str) -> User | None: ...

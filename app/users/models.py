@@ -27,6 +27,7 @@ class User(Base):
     first_name: Mapped[str] = mapped_column(String(100))
     last_name: Mapped[str] = mapped_column(String(100))
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
     status: Mapped[str] = mapped_column(Enum(UserStatus, name="user_status"), default=UserStatus.ACTIVE)
     
     role_id: Mapped[int] = mapped_column(ForeignKey("roles.id"))

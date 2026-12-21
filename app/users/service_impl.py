@@ -15,6 +15,7 @@ from app.users.schemas import UserCreate, UserRead, UserFilters
 from app.users.service import UserService
 from app.users.models import UserStatus
 from app.core.pagination import Page, PaginationParams
+from app.core.security import hash_password
 
 class UserServiceImpl(UserService):
     def __init__(self, db: Session, repository: UserRepository) -> None:
@@ -34,6 +35,7 @@ class UserServiceImpl(UserService):
             first_name=data.first_name,
             last_name=data.last_name,
             email=email,
+            password_hash=hash_password(data.password),
             role=role,
         )
         try:

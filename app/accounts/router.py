@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, status
 from app.accounts.dependencies import get_account_service
 from app.accounts.schemas import AccountCreate, AccountRead
 from app.accounts.service import AccountService
-from app.users.dependencies import get_current_user, require_roles
+from app.auth.dependencies import get_current_user, require_roles
 from app.users.models import RoleName, User
 from app.core.pagination import Page, PaginationParams
 

@@ -2,7 +2,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query
 
 from app.core.pagination import PaginationParams, Page
-from app.users.dependencies import get_user_service, require_roles, get_current_user
+from app.auth.dependencies import get_current_user, require_roles
+from app.users.dependencies import get_user_service
 from app.users.models import RoleName, User
 from app.users.schemas import UserRead
 from app.assignments.dependencies import get_assignment_service

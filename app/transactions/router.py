@@ -5,7 +5,7 @@ from typing import Annotated
 from app.transactions.dependencies import get_transaction_service
 from app.transactions.schemas import DepositCreate, TransactionRead, TransferCreate, TransferRead, WithdrawalCreate, TransactionHistoryRead
 from app.transactions.service import TransactionService
-from app.users.dependencies import get_current_user
+from app.auth.dependencies import get_current_user
 from app.users.models import User
 from app.core.pagination import PaginationParams, Page
 from app.transactions.models import Transaction

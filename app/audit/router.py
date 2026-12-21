@@ -6,7 +6,7 @@ from app.audit.dependencies import get_audit_service
 from app.audit.schemas import AuditLogRead
 from app.audit.service import AuditService
 from app.core.pagination import Page, PaginationParams
-from app.users.dependencies import require_roles
+from app.auth.dependencies import require_roles
 from app.users.models import RoleName
 
 router = APIRouter(

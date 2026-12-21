@@ -2,7 +2,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, status, Query
 
-from app.users.dependencies import get_user_service, require_roles, get_current_user
+from app.auth.dependencies import get_current_user, require_roles
+from app.users.dependencies import get_user_service
 from app.users.models import RoleName
 from app.users.schemas import UserCreate, UserRead, UserFilters
 from app.users.service import UserService

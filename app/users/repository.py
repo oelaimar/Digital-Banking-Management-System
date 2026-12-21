@@ -25,6 +25,7 @@ class UserRepository:
     def save(self, user: User) -> User:
         return self.add(user)
     
+    @staticmethod
     def _add_pattern(q: str):
         pattern = f"%{q}%"
         return or_(
@@ -33,6 +34,7 @@ class UserRepository:
             User.email.ilike(pattern)
         )
     
+    @staticmethod
     def _sort_direction(sort_by: str, order: str) -> str:
         sortable = {
             "id" : User.id,
@@ -43,6 +45,7 @@ class UserRepository:
         column = sortable[sort_by]
         return column.desc() if order == "desc" else column.asc()
         
+    @staticmethod
     def _build_query(conditions: list, direction: str, offset: int, limit: int):
         return (select(User)
                 .join(User.role)

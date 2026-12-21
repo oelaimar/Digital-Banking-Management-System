@@ -27,19 +27,19 @@ class TokenService:
     def create_refresh_token(self, user_id: int) -> str:
         return self._encode(user_id, TokenType.REFRESH, self._refresh_lifetime)
     
-    def _decode(self, token: str, expected_type: TokenType) -> dict:
+    def decode(self, token: str, expected_type: TokenType) -> dict:
         try:
             payload = jwt.decode(
                 token,
                 self._secret,
-                algorithm=self._algorithm,
-                options={"require" : ["exp", "sub", "type"]}
+                algorithms=[self._algorithm],
+                options={"require": ["exp", "sub", "type"]},
             )
         except jwt.ExpiredSignatureError:
-            return ExpiredTokenError()
+            raise ExpiredTokenError()
         except jwt.InvalidTokenError:
-            return InvalidTokenError()
-        
+            raise InvalidTokenError()
+
         if payload.get("type") != expected_type.value:
             raise WrongTokenTypeError()
         return payload

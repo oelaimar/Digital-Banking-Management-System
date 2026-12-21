@@ -25,3 +25,6 @@ class UserService(ABC):
     
     @abstractmethod
     def find_by_email(self, email: str) -> User | None: ...
+    
+    @abstractmethod
+    def find_by_id(self, user_id: int) -> User | None: ...

@@ -1,7 +1,7 @@
-from app.auth.exceptions import InvalidCredentialsError, UserBlockedError
-from app.auth.schemas import LoginRequest, TokenPair
+from app.auth.exceptions import InvalidCredentialsError, UserBlockedError, InvalidTokenError
+from app.auth.schemas import LoginRequest, TokenPair, RefreshRequest
 from app.auth.service import AuthService
-from app.auth.token_service import TokenService
+from app.auth.token_service import TokenService, TokenType
 from app.core.security import verify_password
 from app.users.models import User, UserStatus
 from app.users.service import UserService
@@ -29,3 +29,12 @@ class AuthServiceImpl(AuthService):
             refresh_token=self._tokens.create_refresh_token(user.id),
             expires_in=self._tokens.access_expires_in,
         )
+        
+    def refresh(self, data: RefreshRequest) -> TokenPair:
+        payload = self._tokens.decode(data.refresh_token, TokenType.REFRESH)
+        user = self._user_service.find_by_id(int(payload["sub"]))
+        if user is None:
+            raise InvalidTokenError()
+        if user.status == UserStatus.BLOCKED:
+            raise UserBlockedError()
+        return self._issue_tokens(user)

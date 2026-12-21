@@ -89,3 +89,6 @@ class UserServiceImpl(UserService):
     
     def find_by_email(self, email: str) -> User | None:
         return self._repository.get_by_email(email.lower())
+    
+    def find_by_id(self, user_id: int) -> User | None:
+        return self._repository.get_by_id(user_id)

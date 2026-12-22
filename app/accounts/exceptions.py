@@ -11,8 +11,6 @@ class InvalidAccountOwnerError(DBMSException):
     status_code = 422
     code = "INVALID_ACCOUNT_OWNER"
     
-    def __int__(self, reason: str) -> None:
-        super().__init__(reason)
         
 class AccountNotFoundError(DBMSException):
     status_code = 404

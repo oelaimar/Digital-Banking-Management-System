@@ -27,11 +27,13 @@ class UserRepository:
     
     @staticmethod
     def _add_pattern(q: str):
-        pattern = f"%{q}%"
+        # Escape LIKE wildcards so the user's text is matched literally.
+        escaped = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        pattern = f"%{escaped}%"
         return or_(
-            User.first_name.ilike(pattern),
-            User.last_name.ilike(pattern),
-            User.email.ilike(pattern)
+            User.first_name.ilike(pattern, escape="\\"),
+            User.last_name.ilike(pattern, escape="\\"),
+            User.email.ilike(pattern, escape="\\"),
         )
     
     @staticmethod

@@ -6,13 +6,6 @@ class DBMSException(Exception):
         super().__init__(message)
         self.message = message
     
-class UnauthorizedError(DBMSException):
-    status_code = 401
-    code = "UNAUTHENTICATED"
-
-    def __init__(self, message: str) -> None:
-        super().__init__(message)
-        self.message = message
         
 class NotFoundError(DBMSException):
     status_code = 404

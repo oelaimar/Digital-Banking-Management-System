@@ -29,3 +29,6 @@ logs/
 .idea/
 .DS_Store
 Thumbs.db
+htmlcov/
+.coverage
+.pytest_cache/

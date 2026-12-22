@@ -1,4 +1,6 @@
 .venv
 .env
 .git
-__pycache__
+__pycache__htmlcov
+.coverage
+.pytest_cache

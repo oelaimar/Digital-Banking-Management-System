@@ -77,3 +77,9 @@ admin:
 
 chown:
 > sudo chown -R $$USER:$$USER .
+
+prod-up:
+> docker compose -f docker-compose.yaml up -d --build
+
+prod-down:
+> docker compose -f docker-compose.yaml down

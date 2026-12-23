@@ -39,3 +39,6 @@ app.include_router(audit_router)
 
 from app.auth.router import router as auth_router
 app.include_router(auth_router)
+
+from app.assistant.router import router as assistant_router
+app.include_router(assistant_router)

@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     llm_top_p: float = Field(default=0.9, ge=0.0, le=1.0)
     llm_max_output_tokens: int = Field(default=512, ge=1, le=8192)
     llm_timeout_seconds: float = Field(default=15.0, gt=0)
+    llm_reasoning_effort: str | None = None
         
 @lru_cache
 def get_settings() -> Settings:

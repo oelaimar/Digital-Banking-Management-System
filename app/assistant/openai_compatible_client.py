@@ -24,6 +24,7 @@ class OpenAICompatibleClient(LLMClient):
         temperature: float,
         top_p: float,
         max_tokens: int,
+        reasoning_effort: str | None = None,
         timeout: float,
         transport: httpx.BaseTransport | None = None,
     ) -> None:
@@ -35,6 +36,7 @@ class OpenAICompatibleClient(LLMClient):
         self._max_tokens = max_tokens
         self._timeout = timeout
         self._transport = transport
+        self._reasoning_effort = reasoning_effort
         
     def generate(self, system_prompt, user_message) -> str:
         if not self._api_key:
@@ -50,6 +52,9 @@ class OpenAICompatibleClient(LLMClient):
             "top_p" : self._top_p,
             "max_tokens" : self._max_tokens
         }
+        if self._reasoning_effort:
+            payload["reasoning_effort"] = self._reasoning_effort
+            
         headers = {"Authorization" : f"Bearer {self._api_key}"}
         
         try:

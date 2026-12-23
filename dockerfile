@@ -4,12 +4,19 @@ ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PATH="/app/.venv/bin:$PATH"
 
-WORKDIR /app
+# Unprivileged user. 1000:1000 matches the host user, so files created
+# through the dev bind mount are not owned by root.
+RUN groupadd --gid 1000 app \
+    && useradd --uid 1000 --gid 1000 --create-home app
 
-COPY pyproject.toml uv.lock ./
+WORKDIR /app
+RUN chown app:app /app
+USER app
+
+COPY --chown=app:app pyproject.toml uv.lock ./
 RUN uv sync --locked --no-install-project
 
-COPY . .
+COPY --chown=app:app . .
 
 EXPOSE 8000
 

@@ -1,0 +1,12 @@
+services:
+  db:
+    ports:
+      - "5433:5432"
+
+  api:
+    command: ["fastapi", "dev", "app/main.py", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      WATCHFILES_FORCE_POLLING: "true"
+    volumes:
+      - .:/app
+      - /app/.venv

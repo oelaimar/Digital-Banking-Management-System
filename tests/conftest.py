@@ -2,6 +2,7 @@ import os
 
 os.environ["DATABASE_URL"] = "sqlite://"
 os.environ["JWT_SECRET_KEY"] = "test-secret-key-for-pytest-only-0123456789abcdef"
+os.environ["LLM_API_KEY"] = ""
 
 from datetime import UTC, datetime, timedelta
 

@@ -1,0 +1,153 @@
+@startuml
+
+    class Role {
+        +int id
+        +RoleName name
+    }
+    class User {
+        +int id
+        +str first_name
+        +str last_name
+        +str email
+        +str password_hash
+        +UserStatus status
+        +int role_id
+    }
+    class Assignment {
+        +int id
+        +int client_id
+        +int manager_id
+        +datetime assigned_at
+    }
+    class Account {
+        +int id
+        +str account_number
+        +Decimal balance
+        +AccountType type
+        +AccountStatus status
+        +datetime opened_at
+        +int user_id
+    }
+    class Transaction {
+        +int id
+        +TransactionType type
+        +Decimal amount
+        +datetime created_at
+        +str reason
+    }
+    class Deposit {
+        +int transaction_id
+        +int account_id
+    }
+    class Withdrawal {
+        +int transaction_id
+        +int account_id
+    }
+    class Transfer {
+        +int transaction_id
+        +int source_account_id
+        +int destination_account_id
+    }
+    class AuditLog {
+        +int id
+        +int user_id
+        +str action
+        +str entity
+        +int entity_id
+        +str details
+        +datetime created_at
+    }
+
+    enum RoleName {
+        CLIENT
+        MANAGER
+        ADMIN
+    }
+    enum UserStatus {
+        ACTIVE
+        BLOCKED
+    }
+    enum AccountType {
+        CURRENT
+        SAVINGS
+    }
+    enum AccountStatus {
+        ACTIVE
+        BLOCKED
+    }
+    enum TransactionType {
+        DEPOSIT
+        WITHDRAWAL
+        TRANSFER
+    }
+
+    package "Banking assistant" {
+        interface AssistantService {
+            +ask(actor, data) AssistantResponse
+        }
+        class AssistantServiceImpl {
+            +ask(actor, data) AssistantResponse
+        }
+        interface LLMClient {
+            +generate(system_prompt, user_message) str
+        }
+        class OpenAICompatibleClient {
+            -base_url
+            -model
+            -temperature
+            -top_p
+            -max_tokens
+            -reasoning_effort
+            -timeout
+            +generate(system_prompt, user_message) str
+        }
+        class AssistantRequest {
+            +str message
+        }
+        class AssistantResponse {
+            +str answer
+        }
+    }
+
+    note right of User
+        Authentication: email + password (bcrypt hash).
+        POST /auth/login returns a JWT access token (15 min)
+        and a refresh token (7 days); POST /auth/refresh renews the pair.
+        The user is reloaded on each request, so a BLOCKED
+        user loses access immediately.
+    end note
+
+    note bottom of AssistantServiceImpl
+        Builds the system prompt from the actor's role and
+        the platform rules (withdrawal limits), then calls
+        the external LLM API (Groq by default).
+    end note
+
+    Role "1" --> "0..*" User : has
+    User "1" --> "0..1" Assignment : as client
+    User "1" --> "0..*" Assignment : manage clients
+    User "1" --> "0..2" Account : owns
+    User "1" --> "0..*" AuditLog : performs
+
+    Transaction <|-- Deposit
+    Transaction <|-- Withdrawal
+    Transaction <|-- Transfer
+
+    Account "1" --> "0..*" Deposit : receives
+    Account "1" --> "0..*" Withdrawal : debited by
+    Account "1" --> "0..*" Transfer : source
+    Account "1" --> "0..*" Transfer : destination
+
+    Role ..> RoleName
+    User ..> UserStatus
+    Account ..> AccountType
+    Account ..> AccountStatus
+    Transaction ..> TransactionType
+
+    AssistantServiceImpl ..|> AssistantService
+    OpenAICompatibleClient ..|> LLMClient
+    AssistantServiceImpl --> LLMClient : depends on
+    AssistantServiceImpl ..> User : answers for the role of
+    AssistantService ..> AssistantRequest
+    AssistantService ..> AssistantResponse
+@enduml
